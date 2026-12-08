@@ -44,14 +44,29 @@ fn start_server() -> Result<(), String> {
         )
         .fallback_service(ServeDir::new("Page"));
 
-    println!("Listening on :8080");
-
     tokio::runtime::Runtime::new()
         .map_err(|e| e.to_string())?
         .block_on(async {
-            let listener = tokio::net::TcpListener::bind("0.0.0.0:8080")
-                .await
-                .map_err(|e| e.to_string())?;
+            let mut port: u16 = 8080;
+            let listener = loop {
+                let addr = format!("0.0.0.0:{port}");
+
+                match tokio::net::TcpListener::bind(&addr).await {
+                    Ok(listener) => break listener,
+
+                    Err(e) if e.kind() == std::io::ErrorKind::AddrInUse => {
+                        if port == u16::MAX {
+                            return Err("No available ports".into());
+                        }
+                        port += 1;
+                    }
+
+                    Err(e) => return Err(e.to_string()),
+                }
+            };
+
+            println!("Listening on http://localhost:{port}");
+
             axum::serve(listener, app).await.map_err(|e| e.to_string())
         })
 }

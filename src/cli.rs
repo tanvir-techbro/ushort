@@ -29,10 +29,6 @@ pub fn parse_cli(command: &[String]) -> Result<(), String> {
             SHELL_RUNNING.store(true, Ordering::SeqCst);
         }
         "start" => {
-            if is_port_in_use(8080) {
-                println!("Server could not be started, something already running in port 8080");
-                return Ok(());
-            }
             return start_server();
         }
         other => {
