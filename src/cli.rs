@@ -1,14 +1,8 @@
-use std::net::{SocketAddr, TcpStream};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::Duration;
 
 use crate::start_server;
 
 /* Helper */
-fn is_port_in_use(port: u16) -> bool {
-    let address = SocketAddr::from(([127, 0, 0, 1], port));
-    TcpStream::connect_timeout(&address, Duration::from_secs(1)).is_ok()
-}
 
 /* Main */
 static SHELL_RUNNING: AtomicBool = AtomicBool::new(false);
